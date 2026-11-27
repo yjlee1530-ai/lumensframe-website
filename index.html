@@ -838,6 +838,79 @@
       color: rgba(220,235,255,0.92) !important;
       text-shadow: 0 2px 12px rgba(0,0,0,0.6);
     }
+
+    /* ─── 밝은 테마 (애플 색상) : 기존 검은 영역 대체 ─── */
+    :root {
+      --ap-bg:      #f5f5f7;
+      --ap-bg-2:    #fbfbfd;
+      --ap-text:    #1d1d1f;
+      --ap-sub:     #6e6e73;
+      --ap-faint:   #86868b;
+      --ap-line:    #d2d2d7;
+      --ap-blue:    #0066cc;
+    }
+    /* 상단 메뉴 (스크롤 시) */
+    #nav.stuck {
+      background: rgba(251,251,253,0.8);
+      border-color: rgba(0,0,0,0.1);
+    }
+    #nav.stuck .nav-logo { color: var(--ap-text); }
+    #nav.stuck .nav-links a { color: var(--ap-sub); }
+    #nav.stuck .nav-links a:hover { color: var(--ap-text); }
+    #nav.stuck .nav-links a::after { background: var(--ap-text); }
+    #nav.stuck .lang-switch { border-color: rgba(0,0,0,0.18); }
+    #nav.stuck .lang-switch button { color: var(--ap-faint); }
+    #nav.stuck .lang-switch button.on { background: rgba(0,0,0,0.07); color: var(--ap-text); }
+    #nav.stuck .nav-ham span { background: var(--ap-text); }
+
+    /* 숫자(Why) 영역 */
+    #stats { background: var(--ap-bg); color: var(--ap-text); }
+    #stats .stat { border-color: var(--ap-line); }
+    #stats .stat-n { color: var(--ap-text) !important; }
+    #stats .stat-lbl { color: var(--ap-sub) !important; }
+
+    /* 프로세스 영역 */
+    #process { background: var(--ap-bg); color: var(--ap-text); }
+    #process .sec-label { color: var(--ap-faint) !important; }
+    #process .proc-step { border-color: var(--ap-line); }
+    .proc-n { color: var(--ap-faint); }
+    .proc-d { color: var(--ap-sub); }
+    .process-quote { color: var(--ap-text); }
+    .process-quote em { color: var(--ap-faint); }
+
+    /* 작업 흐름도 */
+    .lf-title { color: var(--ap-faint); }
+    .lf-card { background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .lf-card:nth-child(1) { --t: #ff9500; }
+    .lf-card:nth-child(2) { --t: #34c759; }
+    .lf-card:nth-child(3) { --t: #0071e3; }
+    .lf-card:nth-child(4) { --t: #af52de; }
+    .lf-card:nth-child(5) { --t: #ff2d55; }
+    .lf-no { color: #ffffff; }
+    .lf-card h3 { color: var(--ap-text); }
+    .lf-desc { color: var(--ap-sub); }
+    .lf-chips li { color: var(--ap-text); background: var(--ap-bg-2); border-color: var(--ap-line); }
+    .lf-card:not(:last-child)::after { background: var(--ap-line); }
+    .lf-loop { border-color: var(--ap-line); }
+    .lf-loop::before { border-bottom-color: var(--ap-faint); }
+    .lf-loop span, .lf-loopnote { color: var(--ap-sub); }
+    .lf-legend { color: var(--ap-faint); }
+    .lf-legend b { border-color: var(--ap-faint); }
+    .lf-loop i { background: #ff2d55; }
+
+    /* 푸터 */
+    footer { background: var(--ap-bg); color: var(--ap-text); border-top: 1px solid var(--ap-line); }
+    .f-copy { color: var(--ap-faint); }
+    .f-links a { color: var(--ap-sub); }
+    .f-links a:hover { color: var(--ap-blue); }
+
+    /* 보내기 버튼 */
+    .f-submit { background: #0071e3; color: #ffffff; border-radius: 980px; }
+    .f-submit:hover { background: #0077ed; }
+
+    /* 로딩 화면 */
+    #preloader { background: var(--ap-bg); }
+    .pl-word { color: var(--ap-text); }
   </style>
 </head>
 
