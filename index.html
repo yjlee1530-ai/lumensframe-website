@@ -943,10 +943,9 @@
       --bg: #ffffff;
       --muted: #6e6e73;
       --border: #d2d2d7;
-      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Inter', sans-serif;
-      --font-sans:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Inter', sans-serif;
+      --font-display: 'Syne', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif;
+      --font-sans:    'Inter', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif;
     }
-    body { letter-spacing: -0.01em; }
 
     /* 소제목: 대문자·넓은 자간 제거, 애플식 작은 굵은 글씨 */
     .sec-label {
@@ -954,7 +953,7 @@
       color: var(--ap-text); margin-bottom: 1.25rem;
     }
     .sec-label::before { display: none; }
-    .sec-h2 { letter-spacing: -0.045em; font-weight: 700; }
+    .sec-h2 { font-weight: 700; }
     .sec-h2 em { color: #86868b; font-weight: 700; }
     .nav-links a { text-transform: none; letter-spacing: -0.01em; font-size: 0.85rem; font-weight: 400; }
     .ticker-item, .srv-tag, .work-all, .c-label, .f-label, .lf-title, .hero-cta, .f-links a {
