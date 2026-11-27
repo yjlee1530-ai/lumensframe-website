@@ -937,10 +937,6 @@
         0 1px 3px rgba(0,0,0,0.1);
     }
     .f-submit:active { transform: scale(0.97); filter: brightness(0.96); }
-
-    /* 로딩 화면 */
-    #preloader { background: var(--ap-bg); }
-    .pl-word { color: var(--ap-text); }
   </style>
 </head>
 
@@ -1723,7 +1719,7 @@
     setTimeout(() => {
       document.getElementById('preloader').classList.add('out');
       heroIn();
-    }, 600);
+    }, 1600);
   });
 
   /* ─── SCROLL REVEAL ────────────────────── */
