@@ -9,6 +9,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+  #bphoto { all:unset; width:max-content; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
+  #live { position:fixed; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
+  #live img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
+  body.rt #stick, body.rt #hint, body.rt #map { display:none; }
+  #breal { all:unset; width:max-content; padding:10px 15px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; background:var(--accent); color:#2a2118; }
+  #breal.on { background:#f4f1ea; }
+  #breal:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #intro .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  #intro .three button { font-size:14px; }
+  #ph { position:fixed; inset:0; z-index:15; display:none; flex-direction:column; background:#15130f; }
+  #ph.show { display:flex; }
+  #ph header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; }
+  #ph h2 { margin:0; font-size:20px; font-weight:700; }
+  #ph header button, #ph .act button { all:unset; cursor:pointer; min-height:44px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; border:1px solid var(--line); font-size:14px; font-weight:500; }
+  #ph button:focus-visible, #bphoto:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 0 4px; container-type:size; }
+  #cmp { position:relative; width:min(100cqw, calc(100cqh * 4 / 3)); aspect-ratio:4/3; overflow:hidden; cursor:ew-resize; touch-action:none; }
+  #cmp img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  #i3d { clip-path:inset(0 calc(100% - var(--p)) 0 0); }
+  #bar { position:absolute; top:0; bottom:0; left:var(--p); width:2px; margin-left:-1px; background:#fff; pointer-events:none; }
+  #bar::after { content:'‹ ›'; position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; background:#fff; color:#2a2118; font:700 18px/42px Roboto,sans-serif; text-align:center; }
+  .tag { position:absolute; bottom:10px; padding:5px 10px; border-radius:8px; background:rgba(20,17,13,.72); font-size:13px; pointer-events:none; }
+  #t3d { left:10px; } #treal { right:10px; }
+  #ph.big #stage { overflow-x:auto; justify-content:flex-start; touch-action:pan-x; }
+  #ph.big #cmp { flex:none; margin:0 auto; height:100%; width:auto; cursor:grab; touch-action:pan-x; }
+  #ph.big #i3d, #ph.big #bar, #ph.big .tag { display:none; }
+  #ph .act { display:flex; gap:8px; padding:8px 16px; } #ph .act button { flex:1; padding:0 8px; }
+  #ph .act .go { background:var(--accent); color:#2a2118; border-color:transparent; font-weight:700; }
+  #phtabs { display:flex; gap:8px; overflow-x:auto; padding:6px 16px 4px; touch-action:pan-x; scrollbar-width:none; }
+  #phtabs::-webkit-scrollbar { display:none; }
+  #phtabs button { all:unset; flex:none; cursor:pointer; min-height:44px; padding:0 16px; display:inline-flex; align-items:center; border-radius:999px; border:1px solid var(--line); font-size:14px; }
+  #phtabs button.on { background:#f4f1ea; color:#2a2118; font-weight:700; }
+  #ph .note { margin:0; padding:6px 16px calc(12px + env(safe-area-inset-bottom)); font-size:13px; opacity:.65; }
   :root { --ink:#f4f1ea; --panel:rgba(24,22,20,.72); --line:rgba(255,255,255,.14); --accent:#e8b872; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { word-break:keep-all; margin:0; height:100%; overflow:hidden; background:#15130f; color:var(--ink);
@@ -40,7 +73,7 @@
   body:not(.top) #hinttop { display:none; }
   #intro { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:24px;
     background:rgba(16,14,11,.78); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-  #intro .card { max-width:380px; width:100%; border-radius:20px; padding:26px 24px; background:#211d18; border:1px solid var(--line); }
+  #intro .card { max-height:100%; overflow-y:auto; touch-action:pan-y; max-width:380px; width:100%; border-radius:20px; padding:26px 24px; background:#211d18; border:1px solid var(--line); }
   #intro h1 { margin:0 0 6px; font-size:24px; font-weight:700; }
   #intro p { margin:0 0 16px; font-size:14px; line-height:1.6; opacity:.8; }
   #intro ul { margin:0 0 20px; padding:0; list-style:none; font-size:14px; line-height:1.5; }
@@ -56,7 +89,7 @@
   #end.show { display:block; } #end .msg { font-size:14px; line-height:1.5; }
   #end .row { display:flex; gap:8px; margin-top:14px; } #end button { all:unset; flex:1; text-align:center; padding:11px 0; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; border:1px solid var(--line); }
   #end #again { background:var(--accent); color:#2a2118; border-color:transparent; }
-  #btour { all:unset; width:max-content; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink); }
+  #btour { all:unset; background:var(--panel); width:max-content; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink); }
   #btour.on { background:var(--accent); color:#2a2118; }
   #hint { animation:fade 1s 9s forwards; } @keyframes fade { to { opacity:0; } }
   #intro button { all:unset; display:block; width:100%; text-align:center; padding:14px 0; border-radius:12px; cursor:pointer;
@@ -66,6 +99,7 @@
 </head>
 <body>
 <canvas id="view"></canvas>
+<div id="live" aria-hidden="true"></div>
 
 <div id="top">
   <div id="where" class="panel"><small>현재 위치</small><b id="roomname">현관</b></div>
@@ -73,7 +107,9 @@
     <button id="bwalk" class="on">걸어 다니기</button>
     <button id="btop">내려다보기</button>
   </div>
-  <button id="btour" class="panel">▶ 자동 투어</button>
+  <button id="breal">▶ 실사 투어</button>
+  <button id="btour" class="panel">▶ 3D 투어</button>
+  <button id="bphoto">실사 사진</button>
 </div>
 <div id="map" class="panel"><canvas id="mini" width="132" height="190"></canvas></div>
 
@@ -84,6 +120,14 @@
 </div>
 <div id="rooms"></div>
 
+<div id="ph" role="dialog" aria-label="실사 사진">
+  <header><h2 id="phname">거실</h2><button id="phx">닫기</button></header>
+  <div id="stage"><div id="cmp" style="--p:50%"><img id="ireal" alt=""><img id="i3d" alt=""><div id="bar"></div><span class="tag" id="t3d">3D 화면</span><span class="tag" id="treal">실사</span></div></div>
+  <div class="act"><button id="phbig">크게 보기</button><button id="phgo" class="go">이 자리에서 걸어 보기</button></div>
+  <div id="phtabs"></div>
+  <p class="note">실사는 3D 화면을 바탕으로 만든 연출 이미지입니다. 창밖 풍경과 소품은 실제와 다릅니다.</p>
+</div>
+
 <div id="intro"><div class="card">
   <div class="kicker">3D 공간 미리보기</div>
   <h1>평면도 속을<br>직접 걸어 보세요</h1>
@@ -92,10 +136,11 @@
     <li><b>이동</b><span>왼쪽 아래 원을 밀기 (컴퓨터는 방향키)</span></li>
     <li><b>둘러보기</b><span>화면을 손가락으로 밀기</span></li>
     <li><b>방 바로 가기</b><span>아래 방 이름 또는 오른쪽 위 지도 누르기</span></li>
+    <li><b>실사 투어</b><span>방마다 멈춰 실제 사진처럼 보기</span></li>
     <li><b>전체 보기</b><span>‘내려다보기’로 지붕을 걷고 보기</span></li>
   </ul>
-  <button id="gotour">자동 투어 보기</button>
-  <button id="go" class="ghost">직접 둘러보기</button>
+  <button id="goreal">실사 투어 보기</button>
+  <div class="three"><button id="gophoto" class="ghost">사진만 보기</button><button id="gotour" class="ghost">3D 투어</button><button id="go" class="ghost">직접 걷기</button></div>
   <div class="foot">실제 치수와 마감은 시공 단계에서 달라질 수 있습니다</div>
   <div class="contact"><b>루멘스프레임</b><span>전화 010-7926-1530</span><span>이메일 lumensframe@gmail.com</span><span>웹사이트 <a href="https://lumensframe.co.kr" target="_blank" rel="noopener">lumensframe.co.kr</a></span></div>
 </div></div>
@@ -393,13 +438,15 @@ function setMode(m) {
   document.getElementById('bwalk').classList.toggle('on', m === 'walk'); document.getElementById('btop').classList.toggle('on', m === 'top');
   camera.fov = m === 'walk' ? 78 : 42; fit();
 }
+function walkFov() { if (st.mode !== 'walk') return; const a = innerWidth / innerHeight;
+  camera.fov = tour.on && tour.real && a > 4 / 3 ? 2 * Math.atan(Math.tan(39 * Math.PI / 180) * (4 / 3) / a) * 180 / Math.PI : 78; fit(); }
 function fit() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   const half = Math.tan(camera.fov * Math.PI / 360); st.radius0 = Math.max(10.5 / half, 8 / (half * camera.aspect)); if (!st.zoomed) st.radius = st.radius0;
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', fit);
-addEventListener('keydown', e => { keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('resize', () => { fit(); walkFov(); });
+addEventListener('keydown', e => { if (document.getElementById('ph').classList.contains('show')) return; keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
 
 const ptrs = new Map(); let pinch = 0;
@@ -426,24 +473,46 @@ stick.addEventListener('pointerup', jend); stick.addEventListener('pointercancel
 const TOUR = [[250,1225],[480,1225],[575,1200],[580,1060],[740,1045],[800,935],{look:-100,hold:2.2},[790,745],{look:-70,hold:1.8},{look:105,hold:2.6},
   [760,1045],[585,1060],[490,1060],[462,1050],[462,950],[300,940],{look:-40,hold:2.8},[462,950],[462,1050],[580,1060],[575,1300],[585,1510],[718,1510],{look:-60,hold:2.2},
   [588,1510],[583,1590],[602,1612],{look:120,hold:2.4}];
-const tour = { on:false, i:0, hold:0 }, btour = document.getElementById('btour'), endEl = document.getElementById('end');
+/* 실사 투어 — photo 는 그 자리에서 실사로 바뀌는 지점 (각도는 PHOTOS 와 같아야 사진과 겹칩니다) */
+const REAL = [[250,1225],{photo:['entry'],look:-90,pitch:-.05},[480,1225],[575,1200],[580,1060],[740,1045],[800,935],[790,745],[770,720],
+  {photo:['living','living-night'],look:-140,pitch:-.08},[790,745],[700,735],{photo:['kitchen'],look:125,pitch:-.08},
+  [790,745],[800,935],[760,1045],[585,1060],[490,1060],[462,1050],[462,950],[300,940],[235,965],{photo:['master'],look:-42,pitch:-.08},
+  [300,940],[462,950],[462,1050],[580,1060],[690,1060],[700,1105],[668,1135],{photo:['bed2'],look:-128,pitch:-.08},
+  [700,1105],[690,1060],[590,1060],[575,1300],[585,1510],[668,1510],{photo:['bed3'],look:-72,pitch:-.08}];
+const live = document.getElementById('live'), shots = {}, FADE = 1.1, SHOW = 4;
+function clearLive() { for (const k in shots) shots[k].style.opacity = 0; }
+function loadShots() { for (const t of REAL) for (const n of t.photo || []) if (!shots[n]) { const i = shots[n] = new Image(); i.alt = ''; i.src = 'img/' + n + '.jpg'; live.appendChild(i); } }
+function stepPhoto(t, dt) {
+  const left = turn(t.look * Math.PI / 180, dt, 2.4); st.pitch += (t.pitch - st.pitch) * Math.min(1, dt * 3);
+  if (tour.hold === 0) { if (left > .012) return; st.yaw = t.look * Math.PI / 180; st.pitch = t.pitch; }
+  if (tour.hold === 0 && t.photo.some(n => !shots[n].complete)) return;
+  tour.hold += dt; const end = t.photo.length * SHOW;
+  t.photo.forEach((n, k) => { const h = tour.hold - k * SHOW, out = (end + FADE - tour.hold) / FADE, img = shots[n];
+    img.style.opacity = img.naturalWidth ? Math.max(0, Math.min(1, h / FADE, out)) : 0;
+    img.style.transform = 'scale(' + (1 + .05 * Math.sin(Math.PI * Math.max(0, Math.min(1, tour.hold / (end + FADE))))) + ')'; });
+  if (tour.hold >= end + FADE) { t.photo.forEach(n => shots[n].style.opacity = 0); tour.hold = 0; tour.i++; }
+}
+const tour = { on:false, i:0, hold:0, list:TOUR, real:false }, btour = document.getElementById('btour'), endEl = document.getElementById('end');
 document.getElementById('endx').onclick = () => endEl.classList.remove('show');
-document.getElementById('again').onclick = () => startTour();
-function startTour() { endEl.classList.remove('show'); setMode('walk'); st.x = wx(TOUR[0][0]); st.z = wz(TOUR[0][1]); st.yaw = -Math.PI / 2; st.pitch = -.05; tour.on = true; tour.i = 1; tour.hold = 0; btour.classList.add('on'); btour.textContent = '■ 투어 멈춤'; }
-function stopTour() { if (!tour.on) return; tour.on = false; btour.classList.remove('on'); btour.textContent = '▶ 자동 투어'; }
+document.getElementById('again').onclick = () => startTour(tour.real);
+const breal = document.getElementById('breal');
+function startTour(real = false) { stopTour(); tour.real = real; tour.list = real ? REAL : TOUR; if (real) loadShots(); document.body.classList.toggle('rt', real); endEl.classList.remove('show'); setMode('walk'); st.x = wx(tour.list[0][0]); st.z = wz(tour.list[0][1]); st.yaw = -Math.PI / 2; st.pitch = -.05; tour.on = true; tour.i = 1; tour.hold = 0; const b = real ? breal : btour; b.classList.add('on'); b.textContent = '■ 투어 멈춤'; walkFov(); }
+function stopTour() { if (!tour.on) return; tour.on = false; document.body.classList.remove('rt'); clearLive(); breal.classList.remove('on'); breal.textContent = '▶ 실사 투어'; walkFov(); btour.classList.remove('on'); btour.textContent = '▶ 3D 투어'; }
 function turn(target, dt, rate) { let d = (target - st.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.yaw += d * Math.min(1, dt * rate); return Math.abs(d); }
 function stepTour(dt) {
-  const t = TOUR[tour.i]; if (!t) { stopTour(); st.theta = 0; st.phi = .42; setMode('top'); endEl.classList.add('show'); return; }
+  const t = tour.list[tour.i]; if (t && t.photo) return stepPhoto(t, dt); if (!t) { stopTour(); st.theta = 0; st.phi = .42; setMode('top'); endEl.classList.add('show'); return; }
   st.pitch += (-.05 - st.pitch) * Math.min(1, dt * 2);
   if (Array.isArray(t)) { const dx = wx(t[0]) - st.x, dz = wz(t[1]) - st.z, d = Math.hypot(dx, dz), sp = 1.25 * dt;
     let ax = wx(t[0]), az = wz(t[1]), rem = 1.3 - d, px = ax, pz = az;
-    for (let j = tour.i + 1; rem > 0 && Array.isArray(TOUR[j]); j++) { const nx = wx(TOUR[j][0]), nz = wz(TOUR[j][1]), l = Math.hypot(nx - px, nz - pz) || 1e-6, k = Math.min(1, rem / l);
+    for (let j = tour.i + 1; rem > 0 && Array.isArray(tour.list[j]); j++) { const nx = wx(tour.list[j][0]), nz = wz(tour.list[j][1]), l = Math.hypot(nx - px, nz - pz) || 1e-6, k = Math.min(1, rem / l);
       ax = px + (nx - px) * k; az = pz + (nz - pz) * k; rem -= l; px = nx; pz = nz; }
     if (Math.hypot(ax - st.x, az - st.z) > .05) turn(Math.atan2(-(ax - st.x), -(az - st.z)), dt, 3);
     if (d <= sp) { st.x = wx(t[0]); st.z = wz(t[1]); tour.i++; } else { st.x += dx / d * sp; st.z += dz / d * sp; } }
   else { const left = turn(t.look * Math.PI / 180, dt, 1.6); if (left < .06) { tour.hold += dt; if (tour.hold > t.hold) { tour.hold = 0; tour.i++; } } }
 }
-btour.onclick = () => tour.on ? stopTour() : startTour();
+btour.onclick = () => tour.on && !tour.real ? stopTour() : startTour();
+breal.onclick = () => tour.on && tour.real ? stopTour() : startTour(true);
+document.getElementById('goreal').onclick = () => { document.getElementById('intro').remove(); startTour(true); };
 canvas.addEventListener('pointerdown', stopTour); 
 document.getElementById('bwalk').onclick = () => { stopTour(); setMode('walk'); };
 document.getElementById('btop').onclick = () => { stopTour(); setMode('top'); };
@@ -451,6 +520,38 @@ document.getElementById('go').onclick = () => document.getElementById('intro').r
 document.getElementById('gotour').onclick = () => { document.getElementById('intro').remove(); startTour(); };
 const rooms = document.getElementById('rooms');
 for (const [name, x, y, yaw] of SPOTS) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { stopTour(); goto(x, y, yaw); }; rooms.appendChild(b); }
+
+/* ───────── 실사 사진 ─────────
+   [이름, 실사 파일, 3D 화면 파일, 도면 x, y, 바라보는 각도, 위아래 각도, 평면도 방 이름] */
+const PHOTOS = [
+  ['거실', 'living', 'living', 770, 720, -140, -.08, '거실'],
+  ['거실 야경', 'living-night', 'living', 770, 720, -140, -.08, ''],
+  ['주방', 'kitchen', 'kitchen', 700, 735, 125, -.08, '주방 및 식당'],
+  ['안방', 'master', 'master', 235, 965, -42, -.08, '안방'],
+  ['침실 2', 'bed2', 'bed2', 668, 1135, -128, -.08, '침실 2'],
+  ['침실 3', 'bed3', 'bed3', 668, 1510, -72, -.08, '침실 3'],
+  ['현관', 'entry', 'entry', 250, 1225, -90, -.05, '현관'],
+];
+const el = id => document.getElementById(id), ph = el('ph'), cmp = el('cmp'); let phI = 0;
+const setP = v => cmp.style.setProperty('--p', Math.max(0, Math.min(100, v)) + '%');
+function showPhoto(i) {
+  phI = i; const p = PHOTOS[i]; el('phname').textContent = p[0];
+  el('ireal').src = 'img/' + p[1] + '.jpg'; el('ireal').alt = p[0] + ' 실사 사진'; el('i3d').src = 'img/' + p[2] + '-3d.jpg'; el('i3d').alt = p[0] + ' 3D 화면'; setP(50);
+  [...el('phtabs').children].forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.scrollIntoView({ block:'nearest', inline:'center' }); });
+}
+function openPhoto(i) { stopTour(); el('intro')?.remove(); endEl.classList.remove('show'); ph.classList.add('show'); showPhoto(i); }
+PHOTOS.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => showPhoto(i); el('phtabs').appendChild(b); });
+el('bphoto').onclick = () => openPhoto(Math.max(0, PHOTOS.findIndex(p => p[7] === roomAt(st.x, st.z))));
+el('gophoto').onclick = () => openPhoto(0);
+el('phx').onclick = () => ph.classList.remove('show');
+el('phgo').onclick = () => { const p = PHOTOS[phI]; ph.classList.remove('show'); goto(p[3], p[4], p[5]); st.pitch = p[6]; };
+el('phbig').onclick = () => { const on = ph.classList.toggle('big'); el('phbig').textContent = on ? '3D와 비교하기' : '크게 보기'; if (on) { const g = el('stage'); g.scrollLeft = (g.scrollWidth - g.clientWidth) / 2; } };
+const slide = e => { if (ph.classList.contains('big')) return; const b = cmp.getBoundingClientRect(); setP((e.clientX - b.left) / b.width * 100); };
+cmp.addEventListener('pointerdown', e => { if (ph.classList.contains('big')) return; cmp.setPointerCapture(e.pointerId); slide(e); });
+cmp.addEventListener('pointermove', e => { if (cmp.hasPointerCapture(e.pointerId)) slide(e); });
+addEventListener('keydown', e => { if (!ph.classList.contains('show')) return;
+  if (e.key === 'Escape') ph.classList.remove('show');
+  if (e.key === 'ArrowRight') showPhoto((phI + 1) % PHOTOS.length); if (e.key === 'ArrowLeft') showPhoto((phI + PHOTOS.length - 1) % PHOTOS.length); });
 
 /* 작은 지도 */
 const mini = document.getElementById('mini'), mg = mini.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
@@ -472,6 +573,7 @@ mini.addEventListener('click', e => { const r = mini.getBoundingClientRect(), x 
 /* ───────── 매 장면 ───────── */
 const clock = new THREE.Clock(), nameEl = document.getElementById('roomname'); let lastName = '';
 function frame() {
+  if (ph.classList.contains('show')) { clock.getDelta(); requestAnimationFrame(frame); return; }
   const dt = Math.min(clock.getDelta(), .05);
   if (tour.on) { stepTour(dt); if (st.mode === 'walk') { camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } }
   else if (st.mode === 'walk') {
@@ -492,7 +594,7 @@ function frame() {
   drawMini(); renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 goto(SPOTS[0][1], SPOTS[0][2], SPOTS[0][3]); fit(); frame();
-window.__tour = { st, goto, setMode, TOUR, blocked, wx, wz, tour, startTour, stepTour, frameOnce:()=>{ camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } };
+window.__tour = { REAL, colliders, blocked, camera, shots, st, goto, setMode, TOUR, blocked, wx, wz, tour, startTour, stepTour, frameOnce:()=>{ camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } };
 </script>
 </body>
 </html>
