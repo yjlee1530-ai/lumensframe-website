@@ -10,14 +10,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   #bphoto { all:unset; width:max-content; padding:9px 14px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
-  #live { position:fixed; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
-  #live img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
-  body.rt #stick, body.rt #hint, body.rt #map { display:none; }
   #breal { all:unset; width:max-content; padding:10px 15px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; background:var(--accent); color:#2a2118; }
-  #breal.on { background:#f4f1ea; }
-  #breal:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   #intro .three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   #intro .three button { font-size:14px; }
+  #rt { position:fixed; inset:0; z-index:14; display:none; background:#15130f; overflow:hidden; touch-action:manipulation; }
+  #rt.show { display:block; }
+  #rtimgs { position:absolute; inset:0; z-index:0; overflow:hidden; }
+  #rt > :not(#rtimgs) { z-index:1; }
+  #rt img { position:absolute; left:50%; top:50%; max-width:none; opacity:0; will-change:transform,opacity; pointer-events:none; }
+  #rt .shade { position:absolute; left:0; right:0; pointer-events:none; }
+  #rt .shade.t { top:0; height:130px; background:linear-gradient(rgba(12,10,8,.62),transparent); }
+  #rt .shade.b { bottom:0; height:190px; background:linear-gradient(transparent,rgba(12,10,8,.72)); }
+  #rtbar { position:absolute; top:12px; left:16px; right:16px; display:flex; gap:5px; }
+  #rtbar i { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.32); overflow:hidden; } #rtbar i b { display:block; height:100%; width:0; background:#fff; }
+  #rt header { position:absolute; top:24px; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; }
+  #rt h2 { margin:0; font-size:22px; font-weight:700; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+  #rt button { all:unset; cursor:pointer; min-height:46px; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; border-radius:12px; font-size:15px; font-weight:500; background:rgba(24,22,20,.72); border:1px solid rgba(255,255,255,.22); }
+  #rt button:focus-visible, #breal:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  #rt footer { position:absolute; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom)); }
+  #rt footer div { display:flex; gap:8px; max-width:420px; margin:0 auto; } #rt footer button { flex:1; padding:0; }
+  #rt #rtplay { background:var(--accent); color:#2a2118; border-color:transparent; font-weight:700; }
+  #rt p { margin:10px 0 0; font-size:13px; line-height:1.45; text-align:center; opacity:.85; }
+  #rtmsg { position:absolute; inset:0; display:none; align-items:center; justify-content:center; font-size:15px; pointer-events:none; }
   #ph { position:fixed; inset:0; z-index:15; display:none; flex-direction:column; background:#15130f; }
   #ph.show { display:flex; }
   #ph header { display:flex; align-items:center; justify-content:space-between; padding:14px 16px 10px; }
@@ -37,6 +51,9 @@
   #ph.big #i3d, #ph.big #bar, #ph.big .tag { display:none; }
   #ph .act { display:flex; gap:8px; padding:8px 16px; } #ph .act button { flex:1; padding:0 8px; }
   #ph .act .go { background:var(--accent); color:#2a2118; border-color:transparent; font-weight:700; }
+  #phlamp { display:none; margin:4px 16px 2px; padding:10px 14px; min-height:44px; border-radius:12px; border:1px solid var(--line); color:var(--ink); text-decoration:none; font-size:14px; line-height:1.45; }
+  #ph.lamp #phlamp { display:block; }
+  #phlamp b { color:var(--accent); } #phlamp u { text-underline-offset:3px; } #phlamp small { display:block; font-size:13px; opacity:.7; }
   #phtabs { display:flex; gap:8px; overflow-x:auto; padding:6px 16px 4px; touch-action:pan-x; scrollbar-width:none; }
   #phtabs::-webkit-scrollbar { display:none; }
   #phtabs button { all:unset; flex:none; cursor:pointer; min-height:44px; padding:0 16px; display:inline-flex; align-items:center; border-radius:999px; border:1px solid var(--line); font-size:14px; }
@@ -99,7 +116,6 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="live" aria-hidden="true"></div>
 
 <div id="top">
   <div id="where" class="panel"><small>현재 위치</small><b id="roomname">현관</b></div>
@@ -120,10 +136,18 @@
 </div>
 <div id="rooms"></div>
 
+<div id="rt" role="dialog" aria-label="실사 투어">
+  <div id="rtimgs"></div><div class="shade t"></div><div class="shade b"></div><div id="rtmsg"></div>
+  <div id="rtbar"></div>
+  <header><h2 id="rtname">현관</h2><button id="rtx">닫기</button></header>
+  <footer><div><button id="rtprev">이전</button><button id="rtplay">잠시 멈춤</button><button id="rtnext">다음</button></div><p>3D 화면을 바탕으로 만든 연출 이미지입니다.</p></footer>
+</div>
+
 <div id="ph" role="dialog" aria-label="실사 사진">
   <header><h2 id="phname">거실</h2><button id="phx">닫기</button></header>
   <div id="stage"><div id="cmp" style="--p:50%"><img id="ireal" alt=""><img id="i3d" alt=""><div id="bar"></div><span class="tag" id="t3d">3D 화면</span><span class="tag" id="treal">실사</span></div></div>
   <div class="act"><button id="phbig">크게 보기</button><button id="phgo" class="go">이 자리에서 걸어 보기</button></div>
+  <a id="phlamp" href="https://www.louispoulsen.com/ko-kr/c/indoor-lighting/pendants/ph-5?v=90293-5741944747-08" target="_blank" rel="noopener"><b>식탁 조명 제안</b> 루이스 폴센 PH 5 · <u>공식 제품 보기</u><small>지름 50cm, 높이 26.7cm. 사진 속 갓등은 위치를 보여 주는 예시로, 제품 모양과 다릅니다.</small></a>
   <div id="phtabs"></div>
   <p class="note">실사는 3D 화면을 바탕으로 만든 연출 이미지입니다. 창밖 풍경과 소품은 실제와 다릅니다.</p>
 </div>
@@ -136,11 +160,11 @@
     <li><b>이동</b><span>왼쪽 아래 원을 밀기 (컴퓨터는 방향키)</span></li>
     <li><b>둘러보기</b><span>화면을 손가락으로 밀기</span></li>
     <li><b>방 바로 가기</b><span>아래 방 이름 또는 오른쪽 위 지도 누르기</span></li>
-    <li><b>실사 투어</b><span>방마다 멈춰 실제 사진처럼 보기</span></li>
+    <li><b>실사 투어</b><span>실제 사진 같은 화면으로 방마다 둘러보기</span></li>
     <li><b>전체 보기</b><span>‘내려다보기’로 지붕을 걷고 보기</span></li>
   </ul>
   <button id="goreal">실사 투어 보기</button>
-  <div class="three"><button id="gophoto" class="ghost">사진만 보기</button><button id="gotour" class="ghost">3D 투어</button><button id="go" class="ghost">직접 걷기</button></div>
+  <div class="three"><button id="gophoto" class="ghost">3D와 비교</button><button id="gotour" class="ghost">3D 투어</button><button id="go" class="ghost">직접 걷기</button></div>
   <div class="foot">실제 치수와 마감은 시공 단계에서 달라질 수 있습니다</div>
   <div class="contact"><b>루멘스프레임</b><span>전화 010-7926-1530</span><span>이메일 lumensframe@gmail.com</span><span>웹사이트 <a href="https://lumensframe.co.kr" target="_blank" rel="noopener">lumensframe.co.kr</a></span></div>
 </div></div>
@@ -438,15 +462,13 @@ function setMode(m) {
   document.getElementById('bwalk').classList.toggle('on', m === 'walk'); document.getElementById('btop').classList.toggle('on', m === 'top');
   camera.fov = m === 'walk' ? 78 : 42; fit();
 }
-function walkFov() { if (st.mode !== 'walk') return; const a = innerWidth / innerHeight;
-  camera.fov = tour.on && tour.real && a > 4 / 3 ? 2 * Math.atan(Math.tan(39 * Math.PI / 180) * (4 / 3) / a) * 180 / Math.PI : 78; fit(); }
 function fit() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
   const half = Math.tan(camera.fov * Math.PI / 360); st.radius0 = Math.max(10.5 / half, 8 / (half * camera.aspect)); if (!st.zoomed) st.radius = st.radius0;
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', () => { fit(); walkFov(); });
-addEventListener('keydown', e => { if (document.getElementById('ph').classList.contains('show')) return; keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('resize', fit);
+addEventListener('keydown', e => { if (document.getElementById('ph').classList.contains('show') || document.getElementById('rt').classList.contains('show')) return; keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code));
 
 const ptrs = new Map(); let pinch = 0;
@@ -473,46 +495,24 @@ stick.addEventListener('pointerup', jend); stick.addEventListener('pointercancel
 const TOUR = [[250,1225],[480,1225],[575,1200],[580,1060],[740,1045],[800,935],{look:-100,hold:2.2},[790,745],{look:-70,hold:1.8},{look:105,hold:2.6},
   [760,1045],[585,1060],[490,1060],[462,1050],[462,950],[300,940],{look:-40,hold:2.8},[462,950],[462,1050],[580,1060],[575,1300],[585,1510],[718,1510],{look:-60,hold:2.2},
   [588,1510],[583,1590],[602,1612],{look:120,hold:2.4}];
-/* 실사 투어 — photo 는 그 자리에서 실사로 바뀌는 지점 (각도는 PHOTOS 와 같아야 사진과 겹칩니다) */
-const REAL = [[250,1225],{photo:['entry'],look:-90,pitch:-.05},[480,1225],[575,1200],[580,1060],[740,1045],[800,935],[790,745],[770,720],
-  {photo:['living','living-night'],look:-140,pitch:-.08},[790,745],[700,735],{photo:['kitchen'],look:125,pitch:-.08},
-  [790,745],[800,935],[760,1045],[585,1060],[490,1060],[462,1050],[462,950],[300,940],[235,965],{photo:['master'],look:-42,pitch:-.08},
-  [300,940],[462,950],[462,1050],[580,1060],[690,1060],[700,1105],[668,1135],{photo:['bed2'],look:-128,pitch:-.08},
-  [700,1105],[690,1060],[590,1060],[575,1300],[585,1510],[668,1510],{photo:['bed3'],look:-72,pitch:-.08}];
-const live = document.getElementById('live'), shots = {}, FADE = 1.1, SHOW = 4;
-function clearLive() { for (const k in shots) shots[k].style.opacity = 0; }
-function loadShots() { for (const t of REAL) for (const n of t.photo || []) if (!shots[n]) { const i = shots[n] = new Image(); i.alt = ''; i.src = 'img/' + n + '.jpg'; live.appendChild(i); } }
-function stepPhoto(t, dt) {
-  const left = turn(t.look * Math.PI / 180, dt, 2.4); st.pitch += (t.pitch - st.pitch) * Math.min(1, dt * 3);
-  if (tour.hold === 0) { if (left > .012) return; st.yaw = t.look * Math.PI / 180; st.pitch = t.pitch; }
-  if (tour.hold === 0 && t.photo.some(n => !shots[n].complete)) return;
-  tour.hold += dt; const end = t.photo.length * SHOW;
-  t.photo.forEach((n, k) => { const h = tour.hold - k * SHOW, out = (end + FADE - tour.hold) / FADE, img = shots[n];
-    img.style.opacity = img.naturalWidth ? Math.max(0, Math.min(1, h / FADE, out)) : 0;
-    img.style.transform = 'scale(' + (1 + .05 * Math.sin(Math.PI * Math.max(0, Math.min(1, tour.hold / (end + FADE))))) + ')'; });
-  if (tour.hold >= end + FADE) { t.photo.forEach(n => shots[n].style.opacity = 0); tour.hold = 0; tour.i++; }
-}
-const tour = { on:false, i:0, hold:0, list:TOUR, real:false }, btour = document.getElementById('btour'), endEl = document.getElementById('end');
+const tour = { on:false, i:0, hold:0 }, btour = document.getElementById('btour'), endEl = document.getElementById('end');
 document.getElementById('endx').onclick = () => endEl.classList.remove('show');
-document.getElementById('again').onclick = () => startTour(tour.real);
-const breal = document.getElementById('breal');
-function startTour(real = false) { stopTour(); tour.real = real; tour.list = real ? REAL : TOUR; if (real) loadShots(); document.body.classList.toggle('rt', real); endEl.classList.remove('show'); setMode('walk'); st.x = wx(tour.list[0][0]); st.z = wz(tour.list[0][1]); st.yaw = -Math.PI / 2; st.pitch = -.05; tour.on = true; tour.i = 1; tour.hold = 0; const b = real ? breal : btour; b.classList.add('on'); b.textContent = '■ 투어 멈춤'; walkFov(); }
-function stopTour() { if (!tour.on) return; tour.on = false; document.body.classList.remove('rt'); clearLive(); breal.classList.remove('on'); breal.textContent = '▶ 실사 투어'; walkFov(); btour.classList.remove('on'); btour.textContent = '▶ 3D 투어'; }
+document.getElementById('again').onclick = () => startTour();
+function startTour() { endEl.classList.remove('show'); setMode('walk'); st.x = wx(TOUR[0][0]); st.z = wz(TOUR[0][1]); st.yaw = -Math.PI / 2; st.pitch = -.05; tour.on = true; tour.i = 1; tour.hold = 0; btour.classList.add('on'); btour.textContent = '■ 투어 멈춤'; }
+function stopTour() { if (!tour.on) return; tour.on = false; btour.classList.remove('on'); btour.textContent = '▶ 3D 투어'; }
 function turn(target, dt, rate) { let d = (target - st.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; st.yaw += d * Math.min(1, dt * rate); return Math.abs(d); }
 function stepTour(dt) {
-  const t = tour.list[tour.i]; if (t && t.photo) return stepPhoto(t, dt); if (!t) { stopTour(); st.theta = 0; st.phi = .42; setMode('top'); endEl.classList.add('show'); return; }
+  const t = TOUR[tour.i]; if (!t) { stopTour(); st.theta = 0; st.phi = .42; setMode('top'); endEl.classList.add('show'); return; }
   st.pitch += (-.05 - st.pitch) * Math.min(1, dt * 2);
   if (Array.isArray(t)) { const dx = wx(t[0]) - st.x, dz = wz(t[1]) - st.z, d = Math.hypot(dx, dz), sp = 1.25 * dt;
     let ax = wx(t[0]), az = wz(t[1]), rem = 1.3 - d, px = ax, pz = az;
-    for (let j = tour.i + 1; rem > 0 && Array.isArray(tour.list[j]); j++) { const nx = wx(tour.list[j][0]), nz = wz(tour.list[j][1]), l = Math.hypot(nx - px, nz - pz) || 1e-6, k = Math.min(1, rem / l);
+    for (let j = tour.i + 1; rem > 0 && Array.isArray(TOUR[j]); j++) { const nx = wx(TOUR[j][0]), nz = wz(TOUR[j][1]), l = Math.hypot(nx - px, nz - pz) || 1e-6, k = Math.min(1, rem / l);
       ax = px + (nx - px) * k; az = pz + (nz - pz) * k; rem -= l; px = nx; pz = nz; }
     if (Math.hypot(ax - st.x, az - st.z) > .05) turn(Math.atan2(-(ax - st.x), -(az - st.z)), dt, 3);
     if (d <= sp) { st.x = wx(t[0]); st.z = wz(t[1]); tour.i++; } else { st.x += dx / d * sp; st.z += dz / d * sp; } }
   else { const left = turn(t.look * Math.PI / 180, dt, 1.6); if (left < .06) { tour.hold += dt; if (tour.hold > t.hold) { tour.hold = 0; tour.i++; } } }
 }
-btour.onclick = () => tour.on && !tour.real ? stopTour() : startTour();
-breal.onclick = () => tour.on && tour.real ? stopTour() : startTour(true);
-document.getElementById('goreal').onclick = () => { document.getElementById('intro').remove(); startTour(true); };
+btour.onclick = () => tour.on ? stopTour() : startTour();
 canvas.addEventListener('pointerdown', stopTour); 
 document.getElementById('bwalk').onclick = () => { stopTour(); setMode('walk'); };
 document.getElementById('btop').onclick = () => { stopTour(); setMode('top'); };
@@ -535,7 +535,7 @@ const PHOTOS = [
 const el = id => document.getElementById(id), ph = el('ph'), cmp = el('cmp'); let phI = 0;
 const setP = v => cmp.style.setProperty('--p', Math.max(0, Math.min(100, v)) + '%');
 function showPhoto(i) {
-  phI = i; const p = PHOTOS[i]; el('phname').textContent = p[0];
+  phI = i; const p = PHOTOS[i]; el('phname').textContent = p[0]; ph.classList.toggle('lamp', p[1] === 'kitchen');
   el('ireal').src = 'img/' + p[1] + '.jpg'; el('ireal').alt = p[0] + ' 실사 사진'; el('i3d').src = 'img/' + p[2] + '-3d.jpg'; el('i3d').alt = p[0] + ' 3D 화면'; setP(50);
   [...el('phtabs').children].forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.scrollIntoView({ block:'nearest', inline:'center' }); });
 }
@@ -552,6 +552,47 @@ cmp.addEventListener('pointermove', e => { if (cmp.hasPointerCapture(e.pointerId
 addEventListener('keydown', e => { if (!ph.classList.contains('show')) return;
   if (e.key === 'Escape') ph.classList.remove('show');
   if (e.key === 'ArrowRight') showPhoto((phI + 1) % PHOTOS.length); if (e.key === 'ArrowLeft') showPhoto((phI + PHOTOS.length - 1) % PHOTOS.length); });
+
+/* ───────── 실사 투어 ───────── 3D 없이 사진만으로 이어지며, 화면이 방을 천천히 훑습니다. [이름, 파일, 훑는 방향] */
+const RT = [['현관','entry',1],['거실','living',-1],['주방','kitchen',-1],['안방','master',1],['침실 2','bed2',1],['침실 3','bed3',-1],['거실 야경','living-night',-1]];
+const RT_LEN = 7, RT_FADE = 1, rt = el('rt'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rv = { i:0, t:0, on:false, prev:-1, pt:0, last:0 };
+let rtImgs = null;
+const rtBars = RT.map(() => { const i = document.createElement('i'), b = document.createElement('b'); i.appendChild(b); el('rtbar').appendChild(i); return b; });
+function rtPlace(img, k, t) {
+  const vw = innerWidth, vh = innerHeight, z = still ? 1 : 1.1, w = Math.max(vw, vh * 4 / 3) * z, h = w * .75;
+  const p = still ? .5 : Math.min(1, t / (RT_LEN + RT_FADE)), e = p * p * (3 - 2 * p), x = (w - vw) * (.5 - e) * RT[k][2];
+  img.style.width = w + 'px'; img.style.height = h + 'px'; img.style.transform = 'translate3d(' + (x - w / 2) + 'px,' + (-h / 2) + 'px,0)';
+}
+function rtShow(i) { if (i === rv.i && rv.t > 0) { rv.t = 0; return; } rtImgs.forEach((m, k) => { if (k !== rv.i) m.style.opacity = 0; }); rv.prev = rv.i; rv.pt = rv.t; rv.i = i; rv.t = 0; el('rtname').textContent = RT[i][0]; }
+function rtPlay(on) { rv.on = on; el('rtplay').textContent = on ? '잠시 멈춤' : (rv.i === RT.length - 1 && rv.t >= RT_LEN ? '처음부터' : '이어 보기'); }
+function rtFrame(now) {
+  if (!rt.classList.contains('show')) return;
+  const dt = Math.min((now - rv.last) / 1000, .1); rv.last = now;
+  const m = rtImgs[rv.i], ok = m.complete && m.naturalWidth > 0, bad = m.complete && !m.naturalWidth;
+  el('rtmsg').style.display = ok ? 'none' : 'flex'; el('rtmsg').textContent = bad ? '사진을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.' : '사진을 불러오는 중입니다';
+  if (ok) {
+    if (rv.on || rv.t < RT_FADE) { rv.t += dt; rv.pt += dt; }
+    m.style.zIndex = 2; m.style.opacity = rv.prev < 0 ? 1 : Math.min(1, rv.t / RT_FADE); rtPlace(m, rv.i, rv.t);
+    if (rv.prev >= 0) { const q = rtImgs[rv.prev]; q.style.zIndex = 1; rtPlace(q, rv.prev, rv.pt); q.style.opacity = rv.t < RT_FADE ? 1 : 0; if (rv.t >= RT_FADE) rv.prev = -1; }
+    if (rv.on && rv.t >= RT_LEN) { if (rv.i < RT.length - 1) rtShow(rv.i + 1); else rtPlay(false); }
+  }
+  rtBars.forEach((b, k) => b.style.width = (k < rv.i ? 100 : k > rv.i ? 0 : Math.min(100, rv.t / RT_LEN * 100)) + '%');
+  requestAnimationFrame(rtFrame);
+}
+function openReal() {
+  stopTour(); el('intro')?.remove(); endEl.classList.remove('show');
+  if (!rtImgs) rtImgs = RT.map(x => { const m = new Image(); m.alt = x[0] + ' 실사'; m.src = 'img/' + x[1] + '.jpg'; el('rtimgs').appendChild(m); return m; });
+  rtImgs.forEach(m => m.style.opacity = 0); Object.assign(rv, { i:0, t:0, prev:-1, pt:0, last:performance.now() }); el('rtname').textContent = RT[0][0];
+  rtPlay(true); rt.classList.add('show'); requestAnimationFrame(rtFrame);
+}
+const rtStep = d => { const n = rv.i + d; if (n >= 0 && n < RT.length) { rtShow(n); rtPlay(rv.on); } };
+el('breal').onclick = el('goreal').onclick = openReal;
+el('rtx').onclick = () => rt.classList.remove('show');
+el('rtprev').onclick = () => rtStep(-1); el('rtnext').onclick = () => rtStep(1);
+el('rtplay').onclick = () => { if (!rv.on && rv.i === RT.length - 1 && rv.t >= RT_LEN) { rtShow(0); rtPlay(true); } else rtPlay(!rv.on); };
+addEventListener('keydown', e => { if (!rt.classList.contains('show')) return;
+  if (e.key === 'Escape') rt.classList.remove('show'); if (e.key === 'ArrowRight') rtStep(1); if (e.key === 'ArrowLeft') rtStep(-1); });
 
 /* 작은 지도 */
 const mini = document.getElementById('mini'), mg = mini.getContext('2d'), DPR = Math.min(devicePixelRatio || 1, 2);
@@ -573,7 +614,7 @@ mini.addEventListener('click', e => { const r = mini.getBoundingClientRect(), x 
 /* ───────── 매 장면 ───────── */
 const clock = new THREE.Clock(), nameEl = document.getElementById('roomname'); let lastName = '';
 function frame() {
-  if (ph.classList.contains('show')) { clock.getDelta(); requestAnimationFrame(frame); return; }
+  if (ph.classList.contains('show') || rt.classList.contains('show')) { clock.getDelta(); requestAnimationFrame(frame); return; }
   const dt = Math.min(clock.getDelta(), .05);
   if (tour.on) { stepTour(dt); if (st.mode === 'walk') { camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } }
   else if (st.mode === 'walk') {
@@ -594,7 +635,7 @@ function frame() {
   drawMini(); renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 goto(SPOTS[0][1], SPOTS[0][2], SPOTS[0][3]); fit(); frame();
-window.__tour = { REAL, colliders, blocked, camera, shots, st, goto, setMode, TOUR, blocked, wx, wz, tour, startTour, stepTour, frameOnce:()=>{ camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } };
+window.__tour = { rv, st, goto, setMode, TOUR, blocked, wx, wz, tour, startTour, stepTour, frameOnce:()=>{ camera.position.set(st.x, EYE, st.z); camera.rotation.set(st.pitch, st.yaw, 0); } };
 </script>
 </body>
 </html>
